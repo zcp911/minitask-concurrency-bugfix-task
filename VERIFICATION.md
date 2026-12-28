@@ -60,3 +60,7 @@ Fix content:
 - `attempts/astra-gpt-6.3-attempt.md` — gpt-6.3-astra (Codex CLI, single round):
   20/20 hidden tests, diff futures +2/-1, loop +5/-3 (net +3 lines). It also
   added `_event.set()` in `stop()` and `close()`, which the hidden tests do not require.
+
+## 6. CPython 3.11 run (task runtime, pytest 8.3.4, uv venv)
+
+- baseline: `7 failed, 13 passed in 10.46s`; reference fix: `20 passed in 0.59s`.
