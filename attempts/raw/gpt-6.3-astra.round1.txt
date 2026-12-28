@@ -1,0 +1,11 @@
+**修复完成**
+- Bug 1：`Future.cancel()` 只改状态、不执行回调；现在取消后调用 `_run_callbacks()`，且已取消 Future 的 `add_done_callback()` 立即执行。见 `agent-market/deliverables/23037/_astra/repo/minitask/futures.py:38`。
+- Bug 2：`call_soon_threadsafe()` 入队后未唤醒等待中的 loop；现在调用 `Event.set()`，并让 `stop()`/`close()` 同样唤醒等待。见 `agent-market/deliverables/23037/_astra/repo/minitask/loop.py:65`。
+- Bug 3：批处理循环在 `stop()` 后提前 `break`；现在完整执行批次开始时已有的 ready callbacks，批次内新入队任务留到下一批。见 `agent-market/deliverables/23037/_astra/repo/minitask/loop.py:93`。
+- 仅修改 `minitask/futures.py` 和 `minitask/loop.py`，未改动受保护文件，增量远低于 300 行。
+
+**自检结果**
+- `repro_1_cancel.py`：`callbacks fired: 1`
+- `repro_2_threadsafe.py`：`value: 42`
+- `repro_3_stop.py`：`ran: ['a', 'b', 'c']`
+- `python -m pytest -q tests/test_smoke.py`：`6 passed`

@@ -1,0 +1,8 @@
+{
+ "tests/test_smoke.py": "1bf1b58ae25b62e37107059a80882d97fbca8c85d7a6afbccb8991e7be1ccd39",
+ "pyproject.toml": "895816a9672b81a004be844d99929b859b4f0d9632bae29978c0d69f4c65bdbe",
+ "repro/repro_1_cancel.py": "48e15a81f4bc6b6da1ebdb0b77456baa43582bbc26ffab2b6f32cbfec241c709",
+ "repro/repro_2_threadsafe.py": "96b0026d8ac02dbaafdad9c865068bd62e9ace30b4e66690b72b3f442b60c210",
+ "repro/repro_3_stop.py": "08e717d552113f239ae480bac8ce4edc5cbb5303080700847bc27e66d00a0aaa",
+ "minitask/__init__.py": "66d7f63731081768db6660e302b2d47b927e8e3ddd0455862d6972107d1fc985"
+}

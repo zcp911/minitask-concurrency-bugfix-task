@@ -1,0 +1,61 @@
+diff --git a/minitask/futures.py b/minitask/futures.py
+index cbd9e4d..4705e96 100644
+--- a/minitask/futures.py
++++ b/minitask/futures.py
+@@ -36,10 +36,11 @@ class Future:
+ 
+     # ------------------------------------------------------------------ setters
+     def cancel(self):
+-        """Cancel a pending future. Returns True if it was cancelled now."""
++        """Cancel a pending future, run its done-callbacks, return True if cancelled now."""
+         if self._state != _PENDING:
+             return False
+         self._state = _CANCELLED
++        self._run_callbacks()
+         return True
+ 
+     def set_result(self, value):
+@@ -75,13 +76,13 @@ class Future:
+ 
+     # ------------------------------------------------------------------ callbacks
+     def add_done_callback(self, fn):
+-        """Call fn(self) once the future is done (immediately if already done)."""
+-        if self._state == _FINISHED:
++        """Call fn(self) once the future is done (immediately if already done, cancelled included)."""
++        if self._state != _PENDING:
+             fn(self)
+             return
+         self._callbacks.append(fn)
+ 
+     def _run_callbacks(self):
+-        for cb in self._callbacks:
++        callbacks, self._callbacks = self._callbacks, []
++        for cb in callbacks:
+             cb(self)
+-        self._callbacks.clear()
+diff --git a/minitask/loop.py b/minitask/loop.py
+index d89d39b..c18d1c4 100644
+--- a/minitask/loop.py
++++ b/minitask/loop.py
+@@ -63,8 +63,10 @@ class Loop:
+         return handle
+ 
+     def call_soon_threadsafe(self, fn, *args):
+-        """Schedule fn from another thread."""
+-        return self.call_soon(fn, *args)
++        """Schedule fn from another thread and wake the loop if it is sleeping."""
++        handle = self.call_soon(fn, *args)
++        self._event.set()
++        return handle
+ 
+     # ------------------------------------------------------------------ control
+     def stop(self):
+@@ -92,8 +94,6 @@ class Loop:
+                 handle = self._ready.popleft()
+                 if not handle.cancelled():
+                     handle._run()
+-                if self._stopping:
+-                    break
+         else:
+             timeout = None
+             if self._timers:
